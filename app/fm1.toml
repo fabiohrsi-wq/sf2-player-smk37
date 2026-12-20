@@ -1,0 +1,16 @@
+# SF2 Player para a SMK-37: ajustes do build (base/tools/build.py)
+name = "SF2PLAYER"
+id_prefix = "FM-1_4837"
+smk_id_prefix = "4837"         # identidade na SMK-37: SMK-37 Pro_4837 + id_suffix
+id_suffix = "01"
+usb_manufacturer = "Music Place"
+usb_product = "SF2 Player"    # (na SMK-37 o build acrescenta " SMK-37")
+words = "words.tsv"
+ble = false
+o2 = ["dsp/sf.c"]
+device_include = ["dsp/compat"]
+gen = ["tools/gen_fonts.py {gen}"]
+tagline = "um player de SoundFont para a SMK-37"
+repo = ""
+licence = "MPL-2.0"
+credits = "Feito sobre fm1-base e felucca-bsp. Sons: FluidR3 GM, de Frank Wen (MIT)."

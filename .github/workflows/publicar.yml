@@ -1,0 +1,42 @@
+# Compila e publica: a release com os .fwsc e o site (GitHub Pages). So roda quando voce cria uma tag, por exemplo v1.0,
+# depois de testar no teclado o firmware que o "compilar" gerou. Antes: Settings > Pages > Source: GitHub Actions.
+name: publicar
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: find . -name '._*' -type f -delete
+      - uses: actions/cache@v4
+        with:
+          path: ~/.jieli
+          key: jieli-toolchain-v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install pillow==13.0.0 numpy==2.5.3 jsonschema==4.26.0
+      - run: sh app/tests/run_tests.sh
+      - run: sh compilar.sh
+      - run: python3 ferramentas/montar-site.py pronto "$GITHUB_REF_NAME" _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v4
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" pronto/* --prerelease --title "SF2 Player $GITHUB_REF_NAME" --notes "Experimental. Leia o README antes de instalar."

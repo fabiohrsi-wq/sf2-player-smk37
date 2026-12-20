@@ -1,0 +1,18 @@
+<!-- SF2 Player para SMK-37: bloco para o Wix (Adicionar > Incorporar codigo > Incorporar HTML).
+     Troque o endereco abaixo pelo do seu GitHub Pages, com a barra no fim. -->
+<div id="sf2p"></div>
+<script>
+(function () {
+  var BASE = 'https://SUA-CONTA.github.io/sf2-player-smk37/';
+  var css = '#sf2p{font:17px/1.45 system-ui,Arial,sans-serif;background:#111417;color:#F6F3EA;border-radius:8px;padding:24px;box-sizing:border-box}#sf2p h2{font-size:28px;line-height:1.1;margin:0 0 8px}#sf2p p{color:#B4BCC4;margin:0 0 16px;max-width:60ch}#sf2p a{display:inline-block;background:#FFB930;color:#000;font-weight:700;text-decoration:none;border-radius:6px;padding:12px 18px;margin:0 8px 10px 0}#sf2p a.s{background:#1B1F24;color:#F6F3EA;border:1px solid #343B43}#sf2p a:focus-visible{outline:3px solid #fff;outline-offset:2px}#sf2p small{display:block;color:#B4BCC4;font-size:14px}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  var d = document.getElementById('sf2p');
+  function el(t, txt, c) { var e = document.createElement(t); e.textContent = txt; if (c) e.className = c; d.appendChild(e); return e; }
+  function link(txt, pag, c) { var a = el('a', txt, c); a.href = BASE + pag; a.target = '_blank'; a.rel = 'noopener'; }
+  el('h2', 'SF2 Player para SMK-37');
+  el('p', 'Firmware gratuito que transforma a M-Vave SMK-37 em um player de SoundFont, com 16 timbres, reverb, chorus, delay, equalizador e compressor.');
+  link('Instalar no teclado', 'instalar.html'); link('Enviar meus SF2', 'meus-sons.html', 's'); link('Saiba mais', '', 's');
+  var n = el('small', 'Experimental. Guarde o firmware original antes de instalar. Use o Chrome ou o Edge no computador.');
+  fetch(BASE + 'versao.json').then(function (r) { return r.json(); }).then(function (v) { n.textContent = 'Vers\u00e3o ' + v.versao + '. ' + n.textContent; }).catch(function () {});
+})();
+</script>

@@ -1,0 +1,89 @@
+# cada tela, fotografada
+wait 100
+shot 00-abertura.png
+wait 1500
+keybed 12 down 100
+keybed 16 down 90
+keybed 19 down 80
+wait 300
+shot 01-tocar.png
+fader 0 30
+wait 50
+fader 0 5
+wait 50
+fader 0 20
+wait 60
+fader 2 20
+wait 60
+fader 2 90
+wait 100
+shot 02-envelope.png
+wait 1800
+keybed 12 up
+keybed 16 up
+keybed 19 up
+tappad 6
+wait 100
+turn K1 -12
+wait 60
+turn K2 30
+wait 100
+shot 03-filtro.png
+wait 1800
+tap FX
+wait 100
+shot 04-hall.png
+turn PRESET 1
+wait 100
+shot 05-plate.png
+turn PRESET -3
+wait 100
+shot 06-room.png
+turn PRESET 1
+wait 100
+shot 06b-stage.png
+tap FX
+wait 50
+turn K1 25
+turn K2 -20
+turn K3 30
+wait 100
+shot 07-eq.png
+tap FX
+wait 50
+turn K1 30
+turn K2 40
+wait 100
+shot 08-efeitos.png
+tap FX
+wait 1800
+tap HOME
+wait 100
+shot 09-biblioteca.png
+tap HOME
+wait 100
+tap ENV
+wait 60
+shot 10-um-timbre.png
+turn PRESET 1
+wait 1700
+keybed 3 down 100
+keybed 20 down 100
+wait 100
+shot 11-divisao.png
+keybed 3 up
+keybed 20 up
+tap ENV
+tap SAVE
+wait 100
+shot 12-banco.png
+tap SAVE
+tap GLO
+wait 500
+shot 13-ajustes.png
+tap GLO
+wait 100
+tappad 15
+wait 60
+shot 14-kit.png
+pads

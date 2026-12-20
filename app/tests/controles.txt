@@ -1,0 +1,268 @@
+# os controles, a memoria e o banco do usuario
+wait 1500
+expect page 0
+expect snd 0
+# tecla, velocity, MIDI
+keybed 12 down 100
+wait 40
+expect vel 100
+expect voices >0
+expect midi_out >0
+keybed 12 up
+wait 3500
+expect voices 0
+midi 90 3C 64
+wait 30
+expect voices >0
+midi B0 40 7F
+midi 80 3C 00
+wait 400
+expect sustain 1
+expect voices >0
+midi B0 40 00
+wait 3500
+expect voices 0
+# eco do computador de uma tecla nossa nao toca de novo nem solta
+keybed 12 down 100
+wait 20
+midi 80 3C 00
+wait 600
+expect voices >0
+keybed 12 up
+wait 3500
+expect voices 0
+# K2 timbre, K3 familia, K4 reverb, setas
+turn SELECT 1
+wait 60
+expect snd 1
+expect page 6
+wait 1800
+expect page 0
+turn ALGO 1
+wait 60
+expect snd 4
+turn ALGO -1
+wait 60
+expect snd 0
+turn ALGO -1
+wait 60
+expect snd 0
+turn PRESET 1
+wait 60
+expect type 3
+turn PRESET 3
+wait 60
+expect type 3
+tap RIGHT
+wait 60
+expect snd 1
+tap LEFT
+wait 60
+expect snd 0
+tap LEFT
+wait 60
+expect snd 0
+wait 1800
+# faders: so pegam ao passar pelo valor
+# (o decay do piano esta em 60 e poucos: o fader parado em 0 nao o arrasta)
+expect val2 0
+fader 1 20
+wait 60
+expect edit1 0
+fader 1 127
+wait 60
+expect val1 100
+fader 2 100
+wait 60
+expect val2 79
+expect page 1
+wait 1800
+expect page 0
+# outro timbre solta os faders
+tap RIGHT
+wait 60
+fader 2 90
+wait 60
+expect edit2 0
+tap LEFT
+wait 60
+expect val2 79
+# FADER BANK
+tap FADER_BANK
+wait 60
+expect fbank 1
+fader 0 0
+fader 0 64
+wait 60
+expect val17 50
+tap FADER_BANK
+# PARA: curto abre, segurado volta ao original
+tap EDIT
+wait 60
+expect page 1
+tap EDIT
+wait 60
+expect page 2
+tap EDIT
+wait 60
+expect page 0
+press EDIT
+wait 1100
+release EDIT
+wait 60
+expect val2 0
+expect page 0
+# K5..K8
+turn K1 -20
+wait 60
+expect edit4 <0
+expect page 2
+wait 1800
+# MIDI CC 74 corte, 91 reverb, troca de timbre
+midi B0 4A 40
+wait 60
+expect val4 50
+midi B0 5B 7F
+wait 60
+expect val8 100
+midi C0 06
+wait 60
+expect snd 6
+# pads: curto escolhe, segurado guarda
+tappad 0
+wait 100
+expect snd 0
+pad 9 down
+wait 1100
+pad 9 up
+wait 60
+expect fav10 0
+expect snd 0
+tappad 15
+wait 100
+expect snd 15
+# divisao pelo CHORD segurado + tecla
+tappad 0
+wait 60
+press ENV
+wait 500
+expect page 7
+keybed 7 down 100
+wait 60
+keybed 7 up
+release ENV
+wait 60
+expect mode 1
+expect split 55
+wait 2500
+tap ENV
+wait 60
+expect page 0
+keybed 0 down 100
+keybed 30 down 100
+wait 60
+expect voices 2
+# trocar o modo com nota segura nao deixa nota presa
+tap ENV
+wait 30
+turn PRESET 1
+wait 60
+expect mode 2
+keybed 0 up
+keybed 30 up
+wait 4000
+expect voices 0
+turn PRESET -2
+wait 60
+expect mode 0
+tap ENV
+# oitavas no limite, panico
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+wait 60
+expect octave 3
+keybed 36 down 100
+wait 50
+tap REC
+wait 50
+expect voices 0
+keybed 36 up
+tap OCT-
+tap OCT-
+tap OCT-
+wait 60
+expect octave 0
+# guarda sozinho e volta igual depois de desligar
+expect dirty 1
+wait 6000
+expect dirty 0
+reboot
+wait 1500
+expect fav10 0
+expect val8 100
+expect val4 50
+expect snd 0
+# o banco do usuario: com defeito nunca vale
+sysexfile SYX/corrompido.syx
+expect answer 4
+expect user 0
+sysexfile SYX/faltando.syx
+expect answer 2
+expect user 0
+sysexfile SYX/lixo.syx
+expect user 0
+sysexfile SYX/pela-metade.syx
+wait 200
+shot usuario-recebendo.png
+reboot
+wait 1500
+expect user 0
+sysexfile SYX/repetido.syx
+expect answer 0
+expect user 3
+sysexfile SYX/bom.syx
+expect answer 0
+expect user 3
+expect snd 64
+wait 100
+keybed 12 down 100
+wait 200
+expect voices >0
+shot usuario-tocar.png
+# trocar o banco com a nota soando: cala, nao trava
+sysexfile SYX/bom.syx
+wait 100
+expect user 3
+keybed 12 up
+wait 200
+tap SAVE
+wait 100
+shot usuario-pagina.png
+turn SELECT -1
+wait 60
+expect snd 0
+turn SELECT 1
+wait 60
+expect snd 64
+tap SAVE
+wait 6000
+reboot
+wait 1500
+expect user 3
+expect snd 64
+# acorde com tudo e o limite do fundo de escala
+wav acorde.wav
+peakreset
+keybed 0 down 127
+keybed 4 down 127
+keybed 7 down 127
+keybed 12 down 127
+keybed 16 down 127
+keybed 19 down 127
+keybed 24 down 127
+wait 600
+expect peak_db_max -0.5
+expect peak_db_min -24
+wavstop

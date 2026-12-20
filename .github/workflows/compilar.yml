@@ -1,0 +1,34 @@
+name: compilar
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: find . -name '._*' -type f -delete
+      - uses: actions/cache@v4
+        with:
+          path: ~/.jieli
+          key: jieli-toolchain-v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install pillow==13.0.0 numpy==2.5.3 jsonschema==4.26.0
+      - name: Testes
+        run: sh app/tests/run_tests.sh
+      - name: Testes da plataforma
+        run: AC79_SDK=$PWD/sdk sh base/tests/run_tests.sh
+      - name: Firmware
+        run: sh compilar.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sf2-player-smk37
+          path: pronto/

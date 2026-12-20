@@ -1,0 +1,75 @@
+<!doctype html><!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Instalar o SF2 Player na SMK-37</title>
+<style>
+:root{--f:#111417;--p:#1B1F24;--l:#343B43;--t:#F6F3EA;--d:#B4BCC4;--a:#FFB930;--x:#FF8FA6}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:17px/1.45 "Sofia Sans Extra Condensed","Arial Narrow",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 80px}h1{font-size:44px;line-height:1;margin:0 0 8px}h2{font-size:24px;margin:36px 0 10px}p,li{color:var(--d);max-width:62ch}p{margin:0 0 12px}li{margin:0 0 6px}b{color:var(--t)}
+#drop{display:block;border:2px dashed var(--l);border-radius:8px;padding:28px;text-align:center;font-size:21px;cursor:pointer;color:var(--t)}#drop:focus-within{border-color:var(--a)}#drop input{position:absolute;opacity:0;width:1px;height:1px}
+select{font:inherit;font-size:18px;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:6px;padding:10px 14px;min-height:44px;margin-left:6px}[hidden]{display:none!important}button{font:inherit;font-size:20px;font-weight:700;background:var(--a);color:#000;border:0;border-radius:6px;padding:12px 18px;min-height:48px;cursor:pointer}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#bar{height:16px;background:var(--p);border-radius:4px;overflow:hidden;margin:14px 0 8px}#bar i{display:block;height:100%;width:0;background:var(--a)}#say{min-height:28px;font-size:20px;color:var(--t)}#say.mal{color:var(--x)}label.ok{display:flex;gap:10px;margin:0 0 14px;color:var(--t);cursor:pointer}label.ok input{width:22px;height:22px;accent-color:var(--a);flex:none}a{color:var(--a)}
+</style></head><body><main>
+<h1>Instalar na SMK-37</h1>
+<p>Grava um firmware .fwsc no teclado pelo cabo USB. Serve para instalar e para atualizar o SF2 Player. Use o Chrome ou o Edge no computador.</p>
+<h2>1. Antes</h2>
+<ul><li>Baixe o firmware original do seu modelo em <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">m-vave.com/download</a> e guarde. É com ele e com o atualizador da M-Vave (M-UPGRADE, na mesma página) que o teclado volta ao original.</li>
+<li>O que estiver salvo no teclado (presets, sequências) pode se perder.</li>
+<li>Ligue o cabo direto no computador, sem hub, e feche outros programas de música.</li></ul>
+<label class="ok"><input type="checkbox" id="ok">Já guardei o firmware original do meu modelo</label>
+<h2>2. O firmware</h2>
+<p id="escolha" hidden><label>Modelo do seu teclado <select id="modelo"><option value="">Escolha</option></select></label></p>
+<label id="drop"><input type="file" id="file" accept=".fwsc"><span id="nome">Escolher o arquivo .fwsc</span></label>
+<h2>3. Gravar</h2>
+<button type="button" id="go" disabled>Gravar no teclado</button>
+<div id="bar"><i></i></div><div id="say" role="status" aria-live="polite"></div>
+<h2>Se parar no meio</h2>
+<p>O teclado fica esperando em modo de atualização. Tire e ponha o cabo, abra esta página de novo, escolha o mesmo arquivo e grave: ele continua.</p>
+</main><script type="module">
+/*LIB*/
+const $ = (i) => document.getElementById(i), say = (t, mal) => { $('say').textContent = t; $('say').className = mal ? 'mal' : ''; }, bar = (x) => { $('bar').firstChild.style.width = Math.min(100, x * 100) + '%'; };
+let pkg = null, busy = false;
+const lock = () => { $('go').disabled = !pkg || !$('ok').checked || busy; $('file').disabled = $('modelo').disabled = busy; };
+const MSG = { notfound: 'Não encontrei o teclado. Confira se o cabo é de dados, feche outros programas de música e tente de novo.', model: 'Este arquivo é de outro modelo. Nada foi gravado.', stopped: 'Parou no meio. Tire e ponha o cabo e grave de novo.', lost: 'O cabo se soltou. Ponha de volta e grave de novo.', noloader: 'O modo de atualização não apareceu. Tire e ponha o cabo e grave de novo.', noreturn: 'Gravou, mas o teclado não respondeu. Desligue e ligue o teclado.', badreq: 'O teclado pediu um pedaço que não existe neste arquivo. Nada mais foi enviado.' };
+$('ok').onchange = lock;
+async function abrir(nome, ler) {
+  pkg = null; lock();
+  try {
+    const raw = new Uint8Array(await ler()), product = productOf(raw);
+    if (!/^(SMK-37 (Pro|Elite)|MKE-P37)_\d+$/.test(product)) throw new Error('');
+    if (!new TextDecoder('latin1').decode(raw).includes('FELUCCA-LOADER-1')) { $('nome').textContent = 'Escolher o arquivo .fwsc'; say('Este é o firmware original. Para voltar a ele, use o M-UPGRADE da M-Vave.', true); return; }
+    pkg = { image: logicalImage(raw), product }; $('nome').textContent = nome; say('Arquivo para ' + product.split('_')[0] + '. Confira se é o modelo do seu teclado.');
+  } catch (_) { $('nome').textContent = 'Escolher o arquivo .fwsc'; say('Este arquivo não é um firmware da SMK-37.', true); }
+  lock();
+};
+$('file').onchange = (e) => { const f = e.target.files[0]; if (f) { $('modelo').value = ''; abrir(f.name, () => f.arrayBuffer()); } };
+/* publicada ao lado de versao.json, a pagina busca o firmware do modelo sozinha e confere o SHA-256 */
+if (/^https?:$/.test(location.protocol)) fetch('versao.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((v) => {
+  if (!v) return;
+  for (const a of v.arquivos) { const o = document.createElement('option'); o.value = a.arquivo; o.textContent = a.modelo; $('modelo').append(o); }
+  $('escolha').hidden = false;
+  $('modelo').onchange = async () => {
+    const a = v.arquivos.find((x) => x.arquivo === $('modelo').value); pkg = null; lock(); if (!a) return; say('Baixando a versão ' + v.versao + '…');
+    let b = null; try { const r = await fetch(a.arquivo, { cache: 'no-store' }); if (r.ok) b = await r.arrayBuffer(); } catch (_) {}
+    const h = b && [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    if ($('modelo').value !== a.arquivo) return;
+    if (h !== a.sha256) { say('O arquivo não chegou inteiro. Escolha o modelo de novo.', true); return; }
+    abrir(a.arquivo, () => b);
+  };
+}).catch(() => {});
+addEventListener('beforeunload', (e) => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+$('go').onclick = async () => {
+  if (!navigator.requestMIDIAccess) { say('Este navegador não fala MIDI. Use o Chrome ou o Edge.', true); return; }
+  busy = true; lock(); bar(0); say('Procurando o teclado…');
+  try {
+    let midi; try { midi = await navigator.requestMIDIAccess({ sysex: true }); } catch (_) { say('O navegador não deixou usar MIDI. Permita no cadeado ao lado do endereço e tente de novo.', true); return; }
+    const up = new Updater(midi, () => {}), total = pkg.image.length / 512 + 80;
+    const step = (k, a) => { if (k === 'start') say('Achei: ' + a + '. Não tire o cabo.'); if (k === 'verify') { bar(a / total); say('Conferindo o arquivo. Não tire o cabo.'); } if (k === 'loader') say('Entrando no modo de atualização. Não tire o cabo.'); if (k === 'write') { bar((74 + a) / total); say('Gravando. Não tire o cabo.'); } if (k === 'reboot') say('Reiniciando…'); };
+    const ota = await up.find(IS_OTA);
+    if (ota) { ota.link.close(); if (!await up.resume(pkg.image, step, pkg.product)) throw fail('stopped', ''); }
+    else await up.install(pkg.image, pkg.product, step);
+    bar(1); say('Pronto. O teclado já está com o firmware novo.');
+  } catch (e) {
+    if (e.code === 'mismatch') { bar(1); say('Gravado. O teclado agora se identifica como ' + e.detail + '.'); }
+    else say(MSG[e.code] || 'Parou: ' + (e.message || e), true);
+  } finally { busy = false; lock(); }
+};
+</script></body></html>

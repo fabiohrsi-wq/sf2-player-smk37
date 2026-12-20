@@ -1,0 +1,9 @@
+app/build/
+app/web/
+base/template/build/
+pronto/
+__pycache__/
+*.o
+_site/
+._*
+.DS_Store
