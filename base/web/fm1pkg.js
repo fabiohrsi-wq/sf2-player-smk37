@@ -18,10 +18,14 @@ export function productOf(fwsc) {
   return s;
 }
 
-// the image the device addresses during an update: the .fwsc without the 20 marker bytes
+// the image the device addresses during an update: the .fwsc without its marker bytes
 export function logicalImage(fwsc) {
-  const out = new Uint8Array(fwsc.length - BLOCKS);
-  for (let i = 0; i < BLOCKS; i++) out.set(fwsc.subarray(i * BLK, i * BLK + KEEP), i * KEEP);
-  out.set(fwsc.subarray(BLOCKS * BLK), BLOCKS * KEEP);
+  // SMK V016 pads the identity with another 16 unused markers.
+  let blocks = BLOCKS;
+  while (blocks < 36 && fwsc[blocks * BLK + KEEP] === 0x7D) blocks++;
+  if (blocks !== 36) blocks = BLOCKS;
+  const out = new Uint8Array(fwsc.length - blocks);
+  for (let i = 0; i < blocks; i++) out.set(fwsc.subarray(i * BLK, i * BLK + KEEP), i * KEEP);
+  out.set(fwsc.subarray(blocks * BLK), blocks * KEEP);
   return out;
 }

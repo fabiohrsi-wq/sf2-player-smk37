@@ -37,8 +37,17 @@ ok(want is None or product == want, f"identity {product}" + (f" (want {want})" i
 ok(product.split("_")[0] in ("SMK-37 Pro", "SMK-37 Elite", "MKE-P37") and len(product) <= 20,
    "an SMK-37 model's identity, at most 20 characters")
 hdr = dec(image[:0x40])
+ok(len(raw) == len(image) + 36 and raw[1007:1728:48] == b"\x7d" * 16,
+   "SMK V016 container (36 markers including 16 padding bytes)")
+ok(struct.unpack_from("<I", hdr, 4)[0] == len(image), "logical image size")
+ok(M.crc16(hdr[2:]) == int.from_bytes(hdr[:2], "little"), "header CRC")
 ents = [dec(image[0x40 + i * 0x50:0x90 + i * 0x50]) for i in range(struct.unpack_from("<H", hdr, 8)[0])]
 files = {struct.unpack_from("<H", e, 0)[0]: struct.unpack_from("<II", e, 8) for e in ents}
+ok(M.crc16(image[64:64 + 80 * len(ents)]) == int.from_bytes(hdr[2:4], "little"), "file table CRC")
+ota_off, ota_size = files[100]
+ota_entry = next(e for e in ents if int.from_bytes(e[:2], "little") == 100)
+ok(0 < ota_size <= len(image) - ota_off and
+   M.crc16(image[ota_off:ota_off + ota_size]) == int.from_bytes(ota_entry[4:6], "little"), "ota.bin CRC")
 off, size = files[0]
 ok(size == 0x9D000, f"flash.bin {size:#x} B (the stock PRCT, 0x9D000)")
 ok(M.crc16(image[off:off + size]) == struct.unpack_from("<H", [e for e in ents if e[0] == 0 and e[1] == 0][0], 4)[0],

@@ -144,11 +144,15 @@ def product_of(raw):
 
 
 def logical_image(raw):
-    """the image the device reads during an update: the package without the 20 marker bytes"""
+    """the image the device reads during an update: the package without its marker bytes"""
+    # SMK V016 has 16 extra unused markers. Legacy packages have only 20.
+    blocks = BLOCKS
+    if raw[BLOCKS * BLK + KEEP:36 * BLK:BLK] == b"\x7d" * 16:
+        blocks = 36
     out = bytearray()
-    for i in range(BLOCKS):
+    for i in range(blocks):
         out += raw[i * BLK:i * BLK + KEEP]
-    return bytes(out + raw[BLOCKS * BLK:])
+    return bytes(out + raw[blocks * BLK:])
 
 
 def model_of(text):

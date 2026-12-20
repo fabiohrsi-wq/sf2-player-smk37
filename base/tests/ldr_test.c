@@ -125,9 +125,12 @@ static uint8_t *load_logical(const char *path, size_t *len)
     n = fread(raw, 1, 0x200000, f);
     fclose(f);
     lg = malloc(n);
-    for (i = 0; i < 20; i++) memcpy(lg + i * 47, raw + i * 48, 47);
-    memcpy(lg + 20 * 47, raw + 20 * 48, n - 20 * 48);
-    *len = n - 20;
+    int blocks = 20;
+    while (blocks < 36 && n >= 36 * 48 && raw[blocks * 48 + 47] == 0x7d) blocks++;
+    if (blocks != 36) blocks = 20;
+    for (i = 0; i < blocks; i++) memcpy(lg + i * 47, raw + i * 48, 47);
+    memcpy(lg + blocks * 47, raw + blocks * 48, n - blocks * 48);
+    *len = n - blocks;
     free(raw);
     return lg;
 }

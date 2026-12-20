@@ -206,15 +206,16 @@ def ufw(flash, ota, product):
     logical[0x40:0x40 + len(lst)] = lst
     for e, o, d in ents:
         logical[o:o + len(d)] = d
-    # .fwsc: one marker byte after each of the first 20 0x2F-byte blocks (the identity)
+    # SMK V016 pads the 20-byte identity with 16 additional unused markers.
+    blocks = 36 if BOARD == "smk37" else 20
     if len(product) > 20 or any((ord(c) + i + 1) & 0xFF == 0x7D for i, c in enumerate(product)):
         raise SystemExit(f"product {product!r}: at most 20 characters, none encoding to the unused marker")
     raw = bytearray()
-    for i in range(20):
+    for i in range(blocks):
         ch = product[i] if i < len(product) else None
         m = (ord(ch) + i + 1) & 0xFF if ch else 0x7D
         raw += logical[i * 0x2F:(i + 1) * 0x2F] + bytes([m])
-    raw += logical[20 * 0x2F:]
+    raw += logical[blocks * 0x2F:]
     return bytes(raw)
 
 

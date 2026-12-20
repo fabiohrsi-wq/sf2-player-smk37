@@ -170,9 +170,12 @@ static uint8_t *load_pkg(const char *path, size_t *len)   /* a .fwsc's logical i
     n = fread(raw, 1, 0x200000, f);
     fclose(f);
     l = malloc(n);
-    for (i = 0; i < 20; i++) memcpy(l + i * 47, raw + i * 48, 47);
-    memcpy(l + 20 * 47, raw + 20 * 48, n - 20 * 48);
-    *len = n - 20;
+    int blocks = 20;
+    while (blocks < 36 && n >= 36 * 48 && raw[blocks * 48 + 47] == 0x7d) blocks++;
+    if (blocks != 36) blocks = 20;
+    for (i = 0; i < blocks; i++) memcpy(l + i * 47, raw + i * 48, 47);
+    memcpy(l + blocks * 47, raw + blocks * 48, n - blocks * 48);
+    *len = n - blocks;
     free(raw);
     return l;
 }
@@ -198,9 +201,12 @@ int main(int argc, char **argv)
     n = fread(raw, 1, 0x200000, f);
     fclose(f);
     logical = malloc(n);
-    for (i = 0; i < 20; i++) memcpy(logical + i * 47, raw + i * 48, 47);   /* drop the marker bytes */
-    memcpy(logical + 20 * 47, raw + 20 * 48, n - 20 * 48);
-    logical_len = n - 20;
+    int blocks = 20;
+    while (blocks < 36 && n >= 36 * 48 && raw[blocks * 48 + 47] == 0x7d) blocks++;
+    if (blocks != 36) blocks = 20;
+    for (i = 0; i < blocks; i++) memcpy(logical + i * 47, raw + i * 48, 47);   /* drop the marker bytes */
+    memcpy(logical + blocks * 47, raw + blocks * 48, n - blocks * 48);
+    logical_len = n - blocks;
 
     /* handshake outside a session */
     reset_dev();
